@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pabloreflejos-design.github.io/plantillas-autonomos/sitemap.xml
