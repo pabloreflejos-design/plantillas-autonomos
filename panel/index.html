@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel del trimestre para autónomos (IVA e IGIC)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Sepa cómo va su trimestre sin preguntar al asesor: IVA o IGIC, pago fraccionado de IRPF y tramo del año. Todo en su navegador.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="w fila">
+    <div><h1>Panel del trimestre</h1><span class="sub" id="subtitulo">IVA · IGIC · IRPF</span></div>
+    <div class="selector">
+      <label>Año <select id="selAnio"></select></label>
+      <div class="qs" id="selQ" role="tablist"></div>
+    </div>
+  </div>
+  <nav class="w tabs" id="tabs">
+    <button data-v="resumen" class="on">Resumen</button>
+    <button data-v="facturas">Facturas</button>
+    <button data-v="prevision">Previsión</button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+</header>
+
+<main class="w">
+  <!-- Primera vez -->
+  <section id="bienvenida" class="vista oculto">
+    <div class="card grande">
+      <h2>Bienvenido</h2>
+      <p>Este panel le dice, con sus propias facturas, cuánto le tocará pagar este trimestre y cómo va su año. Todo se guarda solo en este navegador: sus facturas no se envían a ningún sitio.</p>
+      <p><b>¿Dónde tiene su actividad?</b></p>
+      <div class="botones">
+        <button class="btn p" data-territorio="peninsula">Península o Baleares (IVA)</button>
+        <button class="btn p" data-territorio="canarias">Canarias (IGIC)</button>
+      </div>
+      <p class="aviso">Ceuta y Melilla (IPSI) y el País Vasco y Navarra (régimen foral) no están incluidos.</p>
+    </div>
+  </section>
+
+  <!-- Resumen -->
+  <section id="v-resumen" class="vista">
+    <div id="vacio" class="card aviso-card oculto">
+      Aún no hay facturas. Vaya a <a href="#" data-ir="facturas">Facturas</a> para subirlas, o <a href="#" id="cargarEjemplo">cargue datos de ejemplo</a> para ver cómo funciona.
+    </div>
+    <h2 id="tituloQ"></h2>
+    <div class="cards" id="cardsQ"></div>
+    <details class="card"><summary>Cómo se ha calculado el pago fraccionado (130)</summary><div id="detalle130"></div></details>
+
+    <h2 id="tituloAnio"></h2>
+    <div class="cards" id="cardsAnio"></div>
+    <div class="card">
+      <h3>Tramos del IRPF</h3>
+      <div id="barraTramos" class="barra"></div>
+      <p id="textoTramo"></p>
+      <p class="aviso">Pasar de tramo <b>no</b> hace que todo su beneficio pague más: solo los euros que quedan por encima del límite tributan al tipo siguiente.</p>
+    </div>
+    <div class="card">
+      <h3>Cuota de autónomos según sus rendimientos</h3>
+      <p id="textoSS"></p>
+      <p class="aviso">Aproximado. La Seguridad Social regulariza la cuota cuando Hacienda le comunica su rendimiento real del año.</p>
+    </div>
+    <div class="card">
+      <h3>Ingresos y gastos por mes</h3>
+      <div id="grafico" class="grafico"></div>
+      <div class="leyenda"><span class="c-ing"></span> Ingresos <span class="c-gas"></span> Gastos</div>
+    </div>
+  </section>
+
+  <!-- Facturas -->
+  <section id="v-facturas" class="vista oculto">
+    <div class="card">
+      <h3>Añadir facturas</h3>
+      <div class="botones">
+        <label class="btn p">📷 Subir fotos o PDF de <b>ingresos</b><input type="file" id="ocrIngresos" accept="image/*,application/pdf" multiple hidden></label>
+        <label class="btn p">📷 Subir fotos o PDF de <b>gastos</b><input type="file" id="ocrGastos" accept="image/*,application/pdf" multiple hidden></label>
+        <label class="btn">📊 Importar Excel o CSV<input type="file" id="impTabla" accept=".csv,.xlsx,.xls,.ods,text/csv" hidden></label>
+        <button class="btn" id="nuevoIngreso">+ Ingreso a mano</button>
+        <button class="btn" id="nuevoGasto">+ Gasto a mano</button>
+      </div>
+      <p class="aviso">Las fotos y PDF se leen dentro de su navegador. Revise siempre los datos leídos antes de guardarlos. ¿Su asesor o su programa de facturación le da un Excel? Impórtelo: es lo más fiable. <a href="#" id="plantillaCsv">Descargar plantilla CSV</a></p>
+      <div id="progreso" class="oculto"><div class="pbar"><i id="pbarI"></i></div><span id="progresoTxt"></span></div>
+    </div>
+    <div id="revisar"></div>
+    <div id="mapeo"></div>
+    <div class="card">
+      <div class="fila"><h3 id="tituloLista">Facturas</h3>
+        <label class="peq">Mostrar <select id="filtroQ"><option value="q">Trimestre seleccionado</option><option value="y">Todo el año</option></select></label></div>
+      <div class="tabla-wrap"><table id="tabla"></table></div>
+    </div>
+  </section>
+
+  <!-- Previsión -->
+  <section id="v-prevision" class="vista oculto">
+    <div class="card">
+      <h3>¿Y si…? Previsión con sus fechas reales</h3>
+      <p>Añada las facturas que espera emitir y los gastos que prevé, cada uno con la fecha en que realmente ocurrirán, y vea cómo quedarían el trimestre y el año. Las previsiones no se mezclan con sus facturas reales.</p>
+      <div class="botones"><button class="btn p" id="prevIngreso">+ Ingreso previsto</button><button class="btn p" id="prevGasto">+ Gasto previsto</button></div>
+      <div class="tabla-wrap"><table id="tablaPrev"></table></div>
+    </div>
+    <div class="card"><h3>Cómo quedaría</h3><div class="tabla-wrap"><table id="comparativa"></table></div><p id="textoPrev"></p></div>
+  </section>
+
+  <!-- Ajustes -->
+  <section id="v-ajustes" class="vista oculto">
+    <div class="card">
+      <h3>Su actividad</h3>
+      <div class="form">
+        <label>Territorio <select id="cTerritorio"><option value="peninsula">Península o Baleares (IVA, modelo 303)</option><option value="canarias">Canarias (IGIC, modelo 420)</option></select></label>
+        <label id="lRegimen">Régimen de IGIC <select id="cRegimen"><option value="general">General (presenta el 420)</option><option value="repep">Pequeño empresario o profesional (exento, sin 420)</option></select></label>
+        <label>Escala de IRPF <select id="cEscala"><option value="general">General orientativa (resto de España)</option><option value="canarias">Canarias</option></select></label>
+        <label>Cuota de autónomos que paga al mes (€) <input type="number" step="0.01" id="cCuota"></label>
+        <label>Gastos de difícil justificación (%) <input type="number" step="0.5" id="cDificil"><small>Normalmente 5 %, máximo 2.000 € al año. Solo en estimación directa simplificada.</small></label>
+        <label class="check"><input type="checkbox" id="cNormal"> Estoy en estimación directa normal</label>
+        <label>Mínimo personal y familiar (€) <input type="number" step="1" id="cMinimo"><small>5.550 € general; más si tiene hijos, mayores a cargo o más de 65 años.</small></label>
+        <label>Otros rendimientos del año (nómina, etc.) (€) <input type="number" step="1" id="cOtros"></label>
+        <label>Reducción en el 130 por rendimientos bajos <select id="cReduccion"><option value="0">No aplica</option><option value="100">100 € (rendimiento del año anterior hasta 9.000 €)</option><option value="75">75 € (9.000–10.000 €)</option><option value="50">50 € (10.000–11.000 €)</option><option value="25">25 € (11.000–12.000 €)</option></select></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Sus datos</h3>
+      <p>Todo se guarda solo en este navegador. Haga una copia de vez en cuando o para pasar los datos a otro equipo.</p>
+      <div class="botones"><button class="btn" id="exportar">Descargar copia de seguridad</button>
+        <label class="btn">Restaurar copia<input type="file" id="importar" accept=".json" hidden></label>
+        <button class="btn" id="exportarCsv">Exportar facturas a CSV</button>
+        <button class="btn peligro" id="borrarTodo">Borrar todos los datos</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="w">
+  <p><b>Aviso:</b> este panel ofrece estimaciones orientativas a partir de los datos que usted introduce. No es asesoramiento fiscal, no presenta modelos ante Hacienda ni la Agencia Tributaria Canaria y no emite facturas. Las cifras definitivas las calcula su asesor o la Administración. Tipos y escalas de 2026; la escala de IRPF de su comunidad puede diferir.</p>
+</footer>
+
+<!-- Formulario de factura -->
+<dialog id="dlg">
+  <form method="dialog" id="fForm" class="form">
+    <h3 id="fTitulo">Factura</h3>
+    <input type="hidden" id="fId"><input type="hidden" id="fPrev">
+    <label>Tipo <select id="fTipo"><option value="ingreso">Ingreso (factura emitida)</option><option value="gasto">Gasto (factura recibida)</option></select></label>
+    <label>Fecha <input type="date" id="fFecha" required></label>
+    <label>Concepto o cliente/proveedor <input type="text" id="fConcepto" maxlength="80"></label>
+    <label>NIF <input type="text" id="fNif" maxlength="15"></label>
+    <label>Base imponible (€) <input type="number" step="0.01" id="fBase" required></label>
+    <label><span id="fImpLbl">IVA</span> (%) <select id="fTipoImp"></select></label>
+    <label>Cuota (€) <input type="number" step="0.01" id="fCuota"></label>
+    <label id="lRet">Retención IRPF (%) <select id="fRet"><option>0</option><option>1</option><option>2</option><option>7</option><option>15</option><option>19</option></select></label>
+    <label id="lDed">Parte deducible (%) <input type="number" min="0" max="100" step="1" id="fDed" value="100"><small>Por ejemplo, 50 % si un gasto es mitad personal.</small></label>
+    <p id="fTotal" class="total"></p>
+    <div class="botones"><button value="cancel" class="btn" formnovalidate>Cancelar</button><button value="ok" class="btn p" id="fGuardar">Guardar</button></div>
+  </form>
+</dialog>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
