@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plantillas para autónomos: IVA, inventario y presupuestos en Excel y Google Sheets</title>
-<meta name="description" content="Plantillas listas para usar: controle el IVA y el IRPF trimestral, su inventario y sus presupuestos sin pagar programas mensuales.">
+<title>Sepa cuánto pagará este trimestre: IVA, IGIC y IRPF para autónomos | Claudio</title>
+<meta name="description" content="Panel del trimestre y plantillas Excel para autónomos: calcule el 303 o el 420 (IGIC), el 130 y su tramo de IRPF antes de que llegue el plazo. Pago único, sin suscripción.">
+<link rel="canonical" href="https://pabloreflejos-design.github.io/plantillas-autonomos/">
+<meta property="og:title" content="¿Cuánto le tocará pagar este trimestre? Sépalo hoy, sin esperar al asesor">
+<meta property="og:description" content="IVA o IGIC, modelo 130 y tramo de IRPF con sus propias facturas. Pago único, sus datos no salen de su ordenador.">
+<meta property="og:image" content="https://pabloreflejos-design.github.io/plantillas-autonomos/img/panel-resumen.png">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"¿Por qué pagar si hay plantillas gratis?","acceptedAnswer":{"@type":"Answer","text":"Las gratuitas suelen ser libros de registro: apuntan facturas. El Panel calcula el modelo 303 o 420, el pago del 130, su tramo de IRPF y simula qué pasa con los gastos e ingresos previstos."}},
+{"@type":"Question","name":"¿Sirve para Canarias (IGIC)?","acceptedAnswer":{"@type":"Answer","text":"Sí. El Panel del trimestre calcula el IGIC del modelo 420 y usa la escala de IRPF de Canarias."}},
+{"@type":"Question","name":"¿Sustituye a mi gestor?","acceptedAnswer":{"@type":"Answer","text":"No. Le dice cómo va su trimestre sin tener que preguntarle; las cifras definitivas las calcula su asesor."}}]}</script>
 <style>
 :root{--azul:#1F4E79;--claro:#EAF2FA;--texto:#1d2733}
 *{box-sizing:border-box}body{margin:0;font:17px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:var(--texto)}
@@ -16,20 +25,41 @@ h1{font-size:2.2rem;line-height:1.2;margin:0 0 12px}h2{color:var(--azul);margin-
 section{padding:44px 0}section.g{background:var(--claro)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
 .card{background:#fff;border:1px solid #d5e1ee;border-radius:12px;padding:22px}
-.card h3{margin:0 0 6px;color:var(--azul)}.precio{font-size:1.6rem;font-weight:800;margin:10px 0}
+.card h3{margin:0 0 6px;color:var(--azul)}.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;align-items:center}.hero img{width:100%;height:auto;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}@media(max-width:800px){.hero{grid-template-columns:1fr}}.chips span{display:inline-block;background:rgba(255,255,255,.15);border-radius:20px;padding:4px 12px;margin:4px 6px 0 0;font-size:.9rem}table.cmp{border-collapse:collapse;width:100%;background:#fff}.cmp td,.cmp th{border:1px solid #d5e1ee;padding:9px;text-align:left}.cmp th{background:var(--claro)}.ok{color:#1a7f37;font-weight:700}.no{color:#a33}.precio{font-size:1.6rem;font-weight:800;margin:10px 0}
 small,.aviso{color:#5c6b7a}details{margin:10px 0}summary{font-weight:700;cursor:pointer}
 footer{padding:30px 0;border-top:1px solid #e2e8ef;font-size:.9rem;color:#5c6b7a}
 </style>
 </head>
 <body>
-<header><div class="w">
-<h1>Que el día 20 no le pille con las facturas sin sumar</h1>
-<p>Plantillas sencillas en Excel y Google Sheets para autónomos. Usted apunta sus facturas y la hoja le dice cuánto toca de IVA e IRPF. Sin cuotas mensuales.</p>
-<a class="btn" href="#gratis">Descargar plantilla gratis</a> <a class="btn" style="background:transparent;color:#fff;border:2px solid #fff" href="iva-trimestral.html">Leer: cómo calcular el IVA trimestral</a>
-</div></header>
+<header><div class="w hero"><div>
+<h1>¿Cuánto le tocará pagar este trimestre? Sépalo hoy, no el día 20</h1>
+<p>Suba sus facturas (foto, PDF o el Excel de su asesor) y vea al momento el IVA o IGIC a ingresar, el pago del modelo 130 y en qué tramo de IRPF va su año. Sin preguntar al gestor, sin suscripción.</p>
+<div class="chips"><span>✓ Península, Baleares y Canarias</span><span>✓ Pago único</span><span>✓ Sus facturas no salen de su ordenador</span></div>
+<p style="margin-top:22px"><a class="btn" href="panel/">Probar gratis ahora</a> <a class="btn" style="background:transparent;color:#fff;border:2px solid #fff" href="#panel">Ver qué incluye</a></p>
+<small style="color:#cfe0f1">Prueba sin registro, con hasta 12 facturas.</small>
+</div><a href="panel/"><img src="img/panel-resumen.png" alt="Panel del trimestre con IVA a ingresar, pago del 130 y tramo de IRPF" width="1100" height="820"></a></div></header>
 
-<section id="productos"><div class="w">
-<h2>Las plantillas</h2>
+<section id="panel"><div class="w">
+<h2>Panel del trimestre</h2>
+<p>Pensado para el autónomo que ya tiene asesor pero quiere saber cómo va sin tener que llamarle.</p>
+<div class="cards">
+<div class="card"><h3>Este trimestre</h3><p>IVA (303) o IGIC (420) a ingresar y pago fraccionado del 130, con el plazo exacto.</p></div>
+<div class="card"><h3>Su año</h3><p>Beneficio estimado, IRPF del año, su tramo y cuánto le falta para el siguiente.</p></div>
+<div class="card"><h3>¿Y si…?</h3><p>Añada ingresos y gastos previstos con su fecha real y vea cómo quedan el trimestre y la renta.</p></div>
+<div class="card" style="border-color:var(--azul)"><h3>Panel completo</h3><p>Sin límite de facturas, para todo el año. Un archivo que se abre en su navegador, también sin internet.</p><div class="precio">17 € <small>pago único</small></div><a class="btn p" href="https://pabloreflex.gumroad.com/">Comprar</a> <a href="panel/">o pruébelo gratis</a></div>
+</div>
+<h3 style="margin-top:30px">¿Por qué no una plantilla gratis o un programa de facturación?</h3>
+<table class="cmp"><tr><th></th><th>Plantilla gratis</th><th>Programa mensual</th><th>Panel del trimestre</th></tr>
+<tr><td>Calcula 303/420 y 130</td><td>A veces</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
+<tr><td>Tramo de IRPF y simulador «¿y si?»</td><td class="no">No</td><td>Pocas veces</td><td class="ok">Sí</td></tr>
+<tr><td>Lee fotos y PDF de facturas</td><td class="no">No</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
+<tr><td>IGIC de Canarias</td><td>Rara vez</td><td>Según programa</td><td class="ok">Sí</td></tr>
+<tr><td>Coste</td><td>0 €</td><td>15-50 € al mes</td><td class="ok">17 € una vez</td></tr></table>
+<p><small>No hace facturas ni presenta modelos: para eso está su programa o su asesor.</small></p>
+</div></section>
+
+<section id="productos" class="g"><div class="w">
+<h2>¿Prefiere Excel? Las plantillas</h2>
 <div class="cards">
 <div class="card"><h3>Control de IVA e IRPF</h3><p>Modelos 303 y 130 por trimestre, IVA a compensar y beneficio del año, con gráfico.</p><div class="precio">19 €</div><a class="btn p" href="https://pabloreflex.gumroad.com/l/pnseio">Comprar</a></div>
 <div class="card"><h3>Inventario y stock</h3><p>Stock, valor del almacén, margen y aviso de reposición.</p><div class="precio">15 €</div><a class="btn p" href="https://pabloreflex.gumroad.com/l/nyzgb">Comprar</a></div>
@@ -37,18 +67,19 @@ footer{padding:30px 0;border-top:1px solid #e2e8ef;font-size:.9rem;color:#5c6b7a
 <div class="card" style="border-color:var(--azul)"><h3>Pack Autónomo Organizado</h3><p>Las tres plantillas y actualizaciones gratis durante 2027.</p><div class="precio">39 € <small>(ahorra 7 €)</small></div><a class="btn p" href="https://pabloreflex.gumroad.com/l/qsmvyt">Comprar el pack</a></div>
 </div></div></section>
 
-<section class="g"><div class="w">
+<section><div class="w">
 <h2>Por qué estas plantillas</h2>
 <ul>
 <li><b>Todo automático:</b> solo rellena las celdas blancas; las grises se calculan.</li>
 <li><b>Instrucciones dentro</b> de cada archivo y guía de 1 página.</li>
 <li><b>Pago único.</b> Sin suscripción. Entrega inmediata por email.</li>
+<li><b>14 días de garantía:</b> si no le sirve, le devolvemos el dinero.</li>
 <li><b>Excel y Google Sheets.</b></li>
 </ul></div></section>
 
 <section id="gratis"><div class="w">
-<h2>Pruebe gratis</h2>
-<p>Reciba la versión básica del control de IVA y un aviso antes de cada plazo fiscal.</p>
+<h2>No se pierda ningún plazo</h2>
+<p>Reciba gratis la versión básica del control de IVA y un aviso por email antes de cada plazo fiscal.</p>
 <a class="btn p" href="https://pabloreflex.gumroad.com/l/cuitag">Quiero la plantilla gratis</a>
 </div></section>
 
@@ -63,12 +94,17 @@ footer{padding:30px 0;border-top:1px solid #e2e8ef;font-size:.9rem;color:#5c6b7a
 <li><a href="modelo-130.html">Modelo 130 explicado fácil: cuánto paga de IRPF cada trimestre</a></li>
 <li><a href="gastos-deducibles.html">Gastos deducibles de un autónomo: qué puede desgravar y qué no</a></li>
 <li><a href="calendario-fiscal-2027.html">Calendario fiscal 2027 para autónomos</a></li>
+<li><a href="tramos-irpf-autonomos.html">Tramos del IRPF 2026 para autónomos: ¿me paso de tramo?</a></li>
+<li><a href="igic-trimestral-modelo-420.html">IGIC trimestral en Canarias (modelo 420), paso a paso</a></li>
 <li><a href="cobros-pendientes.html">Cómo controlar los cobros pendientes (y cobrar antes)</a></li></ul>
 </div></section>
 
 <section class="g"><div class="w">
 <h2>Preguntas frecuentes</h2>
-<details><summary>¿Sirve en Google Sheets?</summary>Sí, se incluyen las dos versiones.</details>
+<details open><summary>¿Por qué pagar si hay plantillas gratis?</summary>Las gratuitas suelen ser libros de registro: sirven para apuntar. El Panel calcula el 303 o el 420, el 130, su tramo de IRPF y simula sus previsiones. Puede comprobarlo antes en la prueba gratis.</details>
+<details><summary>¿Sirve para Canarias?</summary>Sí: el Panel calcula el IGIC (modelo 420) y usa la escala de IRPF canaria. Las plantillas de Excel están pensadas para IVA.</details>
+<details><summary>¿Mis facturas se suben a algún sitio?</summary>No. El Panel lee las facturas dentro de su navegador y las guarda solo en su equipo.</details>
+<details><summary>¿Sirve en Google Sheets?</summary>Las plantillas, sí: se incluyen las dos versiones.</details>
 <details><summary>¿Sustituye a mi gestor?</summary>No. Le ayuda a llevar las cuentas al día; revise siempre los resultados antes de presentar.</details>
 <details><summary>¿Hace facturas?</summary>No. Desde 2027 las facturas deben hacerse con software adaptado a Veri*factu. Estas plantillas controlan IVA, stock, presupuestos y cobros.</details>
 <details><summary>¿Cómo la recibo?</summary>Al pagar, por email, al instante.</details>

@@ -28,6 +28,14 @@
   function impNombre() { return st.cfg.territorio === 'canarias' ? 'IGIC' : 'IVA'; }
   function tiposImp() { return C.TIPOS[st.cfg.territorio === 'canarias' ? 'igic' : 'iva']; }
   function tipoGeneral() { return st.cfg.territorio === 'canarias' ? 7 : 21; }
+  // Versión web = demostración limitada. La versión descargable (librerías incrustadas) no tiene límite.
+  var DEMO = !document.getElementById('lib-tess') && /^https?:$/.test(location.protocol);
+  var LIMITE_DEMO = 12, URL_COMPRA = '../#panel';
+  function propias() { return st.facturas.filter(function (f) { return !f.ejemplo && !f.prevista; }).length; }
+  function avisoLimite() {
+    alert('La versión web de prueba admite ' + LIMITE_DEMO + ' facturas. Para llevar el año entero, descargue el Panel completo (pago único, sin suscripción). Sus datos de prueba se pueden pasar con «Descargar copia de seguridad».');
+    location.href = URL_COMPRA;
+  }
   function reales() { return st.facturas.filter(function (f) { return !f.prevista; }); }
 
   // ---------------- Navegación ----------------
@@ -49,6 +57,11 @@
   }
 
   // ---------------- Pintado ----------------
+  if (DEMO) {
+    var b = document.createElement('div'); b.className = 'demo';
+    b.innerHTML = '<div class="w">Versión de prueba: hasta ' + LIMITE_DEMO + ' facturas. <a href="' + URL_COMPRA + '">Panel completo, pago único 17 € →</a></div>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
   function pintar() {
     var primera = !st.cfg.territorio;
     $('bienvenida').classList.toggle('oculto', !primera);
@@ -86,7 +99,7 @@
     html += kpi('Beneficio del trimestre', eur.format(r.beneficio), 'Ingresos ' + eur.format(s.ingresos) + ' − gastos ' + eur.format(s.gastos) + ' − cuota autónomos');
     var dias = Math.ceil((pl.fecha - hoy) / 864e5);
     var fin = new Date(a, q * 3, 1);
-    html += kpi('Plazo para presentar', pl.texto.replace(/^del /, 'Del '), hoy < fin ? 'El trimestre aún no ha terminado: las cifras pueden cambiar.' : (dias >= 0 ? 'Quedan ' + dias + ' días.' : 'Plazo ya pasado.') + ' Fechas orientativas: si el último día es festivo o fin de semana, se traslada.', 'txt');
+    html += kpi('Plazo para presentar', pl.texto.charAt(0).toUpperCase() + pl.texto.slice(1), hoy < fin ? 'El trimestre aún no ha terminado: las cifras pueden cambiar.' : (dias >= 0 ? 'Quedan ' + dias + ' días.' : 'Plazo ya pasado.') + ' Fechas orientativas: si el último día es festivo o fin de semana, se traslada.', 'txt');
     $('cardsQ').innerHTML = html;
 
     $('detalle130').innerHTML = '<table>' + [
@@ -227,6 +240,7 @@
   }
   function guardaFactura(f) {
     var i = st.facturas.findIndex(function (x) { return x.id === f.id; });
+    if (i < 0 && DEMO && !f.prevista && propias() >= LIMITE_DEMO) { avisoLimite(); return; }
     if (i >= 0) st.facturas[i] = f; else st.facturas.push(f);
     guardar(); montarSelectores(); pintar();
   }
@@ -239,17 +253,30 @@
   var ocrWorker = null;
   function cargaScript(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('No se pudo cargar ' + src)); }; document.head.appendChild(s); }); }
   function absoluta(p) { return new URL(p, location.href).href; }
+  // Versión descargable: librerías incrustadas en el propio HTML (funciona sin servidor, abriendo el archivo).
+  var EMB = {};
+  function embebida(id, tipo) {
+    if (EMB[id]) return EMB[id];
+    var el = document.getElementById('lib-' + id); if (!el) return null;
+    var bin = atob(el.textContent.replace(/\s/g, '')), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return (EMB[id] = { bytes: u, url: URL.createObjectURL(new Blob([u], { type: tipo || 'text/javascript' })) });
+  }
+  function lib(id, ruta) { var e = embebida(id); return e ? e.url : absoluta(ruta); }
   function progreso(txt, frac) { $('progreso').classList.remove('oculto'); $('progresoTxt').textContent = txt; $('pbarI').style.width = Math.round((frac || 0) * 100) + '%'; }
   function finProgreso() { $('progreso').classList.add('oculto'); }
   var ocrActual = { i: 0, n: 1 };
   async function getOcr() {
     if (ocrWorker) return ocrWorker;
     progreso('Preparando el lector de facturas (solo la primera vez)…', 0.02);
-    if (!window.Tesseract) await cargaScript('vendor/tesseract/tesseract.min.js');
+    if (!window.Tesseract) await cargaScript(lib('tess', 'vendor/tesseract/tesseract.min.js'));
+    var emb = !!embebida('tessworker');
     ocrWorker = await window.Tesseract.createWorker('spa', 1, {
-      workerPath: absoluta('vendor/tesseract/worker.min.js'),
+      workerPath: lib('tessworker', 'vendor/tesseract/worker.min.js'),
       corePath: absoluta('vendor/tesseract/core/'),
-      langPath: absoluta('vendor/tesseract/lang/'),
+      langPath: emb ? 'https://incrustado.invalid/lang' : absoluta('vendor/tesseract/lang/'),
+      cacheMethod: emb ? 'none' : undefined,
+      workerBlobURL: !embebida('tessworker'),
       gzip: true,
       logger: function (m) { if (m.status === 'recognizing text') progreso('Leyendo ' + (ocrActual.i + 1) + ' de ' + ocrActual.n + '…', (ocrActual.i + m.progress) / ocrActual.n); }
     });
@@ -258,8 +285,8 @@
   var pdfjs = null;
   async function getPdf() {
     if (pdfjs) return pdfjs;
-    pdfjs = await import(absoluta('vendor/pdfjs/pdf.min.mjs'));
-    pdfjs.GlobalWorkerOptions.workerSrc = absoluta('vendor/pdfjs/pdf.worker.min.mjs');
+    pdfjs = await import(lib('pdf', 'vendor/pdfjs/pdf.min.mjs'));
+    pdfjs.GlobalWorkerOptions.workerSrc = lib('pdfworker', 'vendor/pdfjs/pdf.worker.min.mjs');
     return pdfjs;
   }
   async function textoDePdf(file) {
@@ -335,7 +362,7 @@
   var tablaImp = null;
   async function leerTabla(file) {
     progreso('Leyendo ' + file.name + '…', 0.3);
-    if (!window.XLSX) await cargaScript('vendor/xlsx/xlsx.full.min.js');
+    if (!window.XLSX) await cargaScript(lib('xlsx', 'vendor/xlsx/xlsx.full.min.js'));
     var esTexto = /\.(csv|txt)$/i.test(file.name) || /csv|text/.test(file.type);
     var wb = esTexto ? window.XLSX.read(await file.text(), { type: 'string', raw: true })
       : window.XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
@@ -375,7 +402,7 @@
   function num(v) { if (typeof v === 'number') return v; var n = C.numES(String(v).replace('%', '')); return isNaN(n) ? null : n; }
   function importarTabla() {
     var map = {}; [].forEach.call(document.querySelectorAll('[data-campo]'), function (s) { map[s.getAttribute('data-campo')] = +s.value; });
-    var todas = $('mTodas').value, ok = 0, mal = 0, tipos = tiposImp();
+    var todas = $('mTodas').value, ok = 0, mal = 0, limitadas = 0, tipos = tiposImp();
     tablaImp.filas.forEach(function (r) {
       var g = function (k) { return map[k] >= 0 ? r[map[k]] : ''; };
       var fecha = fechaISO(g('fecha'));
@@ -388,12 +415,15 @@
       if (base == null && total != null) base = C.r2(total / (1 + (tImp - (tipo === 'ingreso' ? ret : 0)) / 100));
       if (cuota == null && base != null) cuota = C.r2(base * tImp / 100);
       if (!fecha || base == null || !tipo) { mal++; return; }
+      if (DEMO && propias() >= LIMITE_DEMO) { limitadas++; return; }
       st.facturas.push({ id: uid(), tipo: tipo, fecha: fecha, concepto: String(g('concepto') || '').slice(0, 80), nif: String(g('nif') || '').toUpperCase(), base: C.r2(base), tipoImp: tImp, cuota: C.r2(cuota),
         retencion: tipo === 'ingreso' ? ret : 0, deducible: tipo === 'gasto' ? 100 : null, prevista: false });
       ok++;
     });
     guardar(); tablaImp = null; pintaMapeo(); montarSelectores(); pintar();
-    alert(ok + ' facturas importadas.' + (mal ? ' ' + mal + ' filas no se han podido importar (falta fecha, base o si es ingreso o gasto).' : ''));
+    alert(ok + ' facturas importadas.' + (mal ? ' ' + mal + ' filas no se han podido importar (falta fecha, base o si es ingreso o gasto).' : '') +
+      (limitadas ? ' ' + limitadas + ' no caben en la versión de prueba (máximo ' + LIMITE_DEMO + ').' : ''));
+    if (limitadas) location.href = URL_COMPRA;
   }
   function descargar(nombre, contenido, tipo) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);

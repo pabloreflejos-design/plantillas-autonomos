@@ -190,8 +190,12 @@
     var meses = ['abril', 'julio', 'octubre', 'enero'];
     var y = q === 4 ? anio + 1 : anio;
     var fin = q === 4 ? (territorio === 'canarias' ? 31 : 30) : 20;
-    return { texto: 'del 1 al ' + fin + ' de ' + meses[q - 1] + ' de ' + y,
-      fecha: new Date(y, q === 4 ? 0 : q * 3, fin) };
+    var f = new Date(y, q === 4 ? 0 : q * 3, fin);
+    while (f.getDay() === 0 || f.getDay() === 6) f.setDate(f.getDate() + 1); // sábado/domingo: pasa al lunes
+    var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var texto = f.getDate() === fin ? 'del 1 al ' + fin + ' de ' + meses[q - 1] + ' de ' + y
+      : 'hasta el ' + f.getDate() + ' de ' + MES[f.getMonth()] + ' de ' + f.getFullYear() + ' (el ' + fin + ' es fin de semana)';
+    return { texto: texto, fecha: f };
   }
 
   // ---------- Lectura de textos de facturas (OCR / PDF) ----------

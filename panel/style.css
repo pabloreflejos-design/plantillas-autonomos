@@ -67,3 +67,5 @@ dialog::backdrop{background:rgba(10,25,40,.45)}
 .peq{font-size:.85rem}
 footer{padding:20px 18px 40px;font-size:.82rem;color:var(--gris);border-top:1px solid #e2e8ef}
 @media(max-width:600px){.kpi .v{font-size:1.45rem}.tabs button{padding:8px 9px;font-size:.92rem}header h1{font-size:1.2rem}}
+
+.demo{background:#FFF4D6;border-bottom:1px solid #F0D58A;font-size:.92rem;padding:8px 0}.demo a{font-weight:700;color:#1F4E79}
