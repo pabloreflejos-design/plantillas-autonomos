@@ -28,6 +28,14 @@
   function impNombre() { return st.cfg.territorio === 'canarias' ? 'IGIC' : 'IVA'; }
   function tiposImp() { return C.TIPOS[st.cfg.territorio === 'canarias' ? 'igic' : 'iva']; }
   function tipoGeneral() { return st.cfg.territorio === 'canarias' ? 7 : 21; }
+  // Versión web = demostración limitada. La versión descargable (librerías incrustadas) no tiene límite.
+  var DEMO = !document.getElementById('lib-tess') && /^https?:$/.test(location.protocol);
+  var LIMITE_DEMO = 12, URL_COMPRA = '../#panel';
+  function propias() { return st.facturas.filter(function (f) { return !f.ejemplo && !f.prevista; }).length; }
+  function avisoLimite() {
+    alert('La versión web de prueba admite ' + LIMITE_DEMO + ' facturas. Para llevar el año entero, descargue el Panel completo (pago único, sin suscripción). Sus datos de prueba se pueden pasar con «Descargar copia de seguridad».');
+    location.href = URL_COMPRA;
+  }
   function reales() { return st.facturas.filter(function (f) { return !f.prevista; }); }
 
   // ---------------- Navegación ----------------
@@ -49,6 +57,11 @@
   }
 
   // ---------------- Pintado ----------------
+  if (DEMO) {
+    var b = document.createElement('div'); b.className = 'demo';
+    b.innerHTML = '<div class="w">Versión de prueba: hasta ' + LIMITE_DEMO + ' facturas. <a href="' + URL_COMPRA + '">Panel completo, pago único 17 € →</a></div>';
+    document.body.insertBefore(b, document.body.firstChild);
+  }
   function pintar() {
     var primera = !st.cfg.territorio;
     $('bienvenida').classList.toggle('oculto', !primera);
@@ -86,7 +99,7 @@
     html += kpi('Beneficio del trimestre', eur.format(r.beneficio), 'Ingresos ' + eur.format(s.ingresos) + ' − gastos ' + eur.format(s.gastos) + ' − cuota autónomos');
     var dias = Math.ceil((pl.fecha - hoy) / 864e5);
     var fin = new Date(a, q * 3, 1);
-    html += kpi('Plazo para presentar', pl.texto.replace(/^del /, 'Del '), hoy < fin ? 'El trimestre aún no ha terminado: las cifras pueden cambiar.' : (dias >= 0 ? 'Quedan ' + dias + ' días.' : 'Plazo ya pasado.') + ' Fechas orientativas: si el último día es festivo o fin de semana, se traslada.', 'txt');
+    html += kpi('Plazo para presentar', pl.texto.charAt(0).toUpperCase() + pl.texto.slice(1), hoy < fin ? 'El trimestre aún no ha terminado: las cifras pueden cambiar.' : (dias >= 0 ? 'Quedan ' + dias + ' días.' : 'Plazo ya pasado.') + ' Fechas orientativas: si el último día es festivo o fin de semana, se traslada.', 'txt');
     $('cardsQ').innerHTML = html;
 
     $('detalle130').innerHTML = '<table>' + [
@@ -227,6 +240,7 @@
   }
   function guardaFactura(f) {
     var i = st.facturas.findIndex(function (x) { return x.id === f.id; });
+    if (i < 0 && DEMO && !f.prevista && propias() >= LIMITE_DEMO) { avisoLimite(); return; }
     if (i >= 0) st.facturas[i] = f; else st.facturas.push(f);
     guardar(); montarSelectores(); pintar();
   }
@@ -388,7 +402,7 @@
   function num(v) { if (typeof v === 'number') return v; var n = C.numES(String(v).replace('%', '')); return isNaN(n) ? null : n; }
   function importarTabla() {
     var map = {}; [].forEach.call(document.querySelectorAll('[data-campo]'), function (s) { map[s.getAttribute('data-campo')] = +s.value; });
-    var todas = $('mTodas').value, ok = 0, mal = 0, tipos = tiposImp();
+    var todas = $('mTodas').value, ok = 0, mal = 0, limitadas = 0, tipos = tiposImp();
     tablaImp.filas.forEach(function (r) {
       var g = function (k) { return map[k] >= 0 ? r[map[k]] : ''; };
       var fecha = fechaISO(g('fecha'));
@@ -401,12 +415,15 @@
       if (base == null && total != null) base = C.r2(total / (1 + (tImp - (tipo === 'ingreso' ? ret : 0)) / 100));
       if (cuota == null && base != null) cuota = C.r2(base * tImp / 100);
       if (!fecha || base == null || !tipo) { mal++; return; }
+      if (DEMO && propias() >= LIMITE_DEMO) { limitadas++; return; }
       st.facturas.push({ id: uid(), tipo: tipo, fecha: fecha, concepto: String(g('concepto') || '').slice(0, 80), nif: String(g('nif') || '').toUpperCase(), base: C.r2(base), tipoImp: tImp, cuota: C.r2(cuota),
         retencion: tipo === 'ingreso' ? ret : 0, deducible: tipo === 'gasto' ? 100 : null, prevista: false });
       ok++;
     });
     guardar(); tablaImp = null; pintaMapeo(); montarSelectores(); pintar();
-    alert(ok + ' facturas importadas.' + (mal ? ' ' + mal + ' filas no se han podido importar (falta fecha, base o si es ingreso o gasto).' : ''));
+    alert(ok + ' facturas importadas.' + (mal ? ' ' + mal + ' filas no se han podido importar (falta fecha, base o si es ingreso o gasto).' : '') +
+      (limitadas ? ' ' + limitadas + ' no caben en la versión de prueba (máximo ' + LIMITE_DEMO + ').' : ''));
+    if (limitadas) location.href = URL_COMPRA;
   }
   function descargar(nombre, contenido, tipo) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenido], { type: tipo })); a.download = nombre; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
