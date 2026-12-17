@@ -239,17 +239,30 @@
   var ocrWorker = null;
   function cargaScript(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { ko(new Error('No se pudo cargar ' + src)); }; document.head.appendChild(s); }); }
   function absoluta(p) { return new URL(p, location.href).href; }
+  // Versión descargable: librerías incrustadas en el propio HTML (funciona sin servidor, abriendo el archivo).
+  var EMB = {};
+  function embebida(id, tipo) {
+    if (EMB[id]) return EMB[id];
+    var el = document.getElementById('lib-' + id); if (!el) return null;
+    var bin = atob(el.textContent.replace(/\s/g, '')), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return (EMB[id] = { bytes: u, url: URL.createObjectURL(new Blob([u], { type: tipo || 'text/javascript' })) });
+  }
+  function lib(id, ruta) { var e = embebida(id); return e ? e.url : absoluta(ruta); }
   function progreso(txt, frac) { $('progreso').classList.remove('oculto'); $('progresoTxt').textContent = txt; $('pbarI').style.width = Math.round((frac || 0) * 100) + '%'; }
   function finProgreso() { $('progreso').classList.add('oculto'); }
   var ocrActual = { i: 0, n: 1 };
   async function getOcr() {
     if (ocrWorker) return ocrWorker;
     progreso('Preparando el lector de facturas (solo la primera vez)…', 0.02);
-    if (!window.Tesseract) await cargaScript('vendor/tesseract/tesseract.min.js');
+    if (!window.Tesseract) await cargaScript(lib('tess', 'vendor/tesseract/tesseract.min.js'));
+    var emb = !!embebida('tessworker');
     ocrWorker = await window.Tesseract.createWorker('spa', 1, {
-      workerPath: absoluta('vendor/tesseract/worker.min.js'),
+      workerPath: lib('tessworker', 'vendor/tesseract/worker.min.js'),
       corePath: absoluta('vendor/tesseract/core/'),
-      langPath: absoluta('vendor/tesseract/lang/'),
+      langPath: emb ? 'https://incrustado.invalid/lang' : absoluta('vendor/tesseract/lang/'),
+      cacheMethod: emb ? 'none' : undefined,
+      workerBlobURL: !embebida('tessworker'),
       gzip: true,
       logger: function (m) { if (m.status === 'recognizing text') progreso('Leyendo ' + (ocrActual.i + 1) + ' de ' + ocrActual.n + '…', (ocrActual.i + m.progress) / ocrActual.n); }
     });
@@ -258,8 +271,8 @@
   var pdfjs = null;
   async function getPdf() {
     if (pdfjs) return pdfjs;
-    pdfjs = await import(absoluta('vendor/pdfjs/pdf.min.mjs'));
-    pdfjs.GlobalWorkerOptions.workerSrc = absoluta('vendor/pdfjs/pdf.worker.min.mjs');
+    pdfjs = await import(lib('pdf', 'vendor/pdfjs/pdf.min.mjs'));
+    pdfjs.GlobalWorkerOptions.workerSrc = lib('pdfworker', 'vendor/pdfjs/pdf.worker.min.mjs');
     return pdfjs;
   }
   async function textoDePdf(file) {
@@ -335,7 +348,7 @@
   var tablaImp = null;
   async function leerTabla(file) {
     progreso('Leyendo ' + file.name + '…', 0.3);
-    if (!window.XLSX) await cargaScript('vendor/xlsx/xlsx.full.min.js');
+    if (!window.XLSX) await cargaScript(lib('xlsx', 'vendor/xlsx/xlsx.full.min.js'));
     var esTexto = /\.(csv|txt)$/i.test(file.name) || /csv|text/.test(file.type);
     var wb = esTexto ? window.XLSX.read(await file.text(), { type: 'string', raw: true })
       : window.XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
