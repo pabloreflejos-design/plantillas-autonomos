@@ -30,7 +30,7 @@
   function tipoGeneral() { return st.cfg.territorio === 'canarias' ? 7 : 21; }
   // Versión web = demostración limitada. La versión descargable (librerías incrustadas) no tiene límite.
   var DEMO = !document.getElementById('lib-tess') && /^https?:$/.test(location.protocol);
-  var LIMITE_DEMO = 12, URL_COMPRA = '../#panel';
+  var LIMITE_DEMO = 12, URL_COMPRA = 'https://pabloreflex.gumroad.com/l/gnrlbk';
   function propias() { return st.facturas.filter(function (f) { return !f.ejemplo && !f.prevista; }).length; }
   function avisoLimite() {
     alert('La versión web de prueba admite ' + LIMITE_DEMO + ' facturas. Para llevar el año entero, descargue el Panel completo (pago único, sin suscripción). Sus datos de prueba se pueden pasar con «Descargar copia de seguridad».');
