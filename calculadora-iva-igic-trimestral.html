@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de IVA e IGIC trimestral para autónomos (modelos 303 y 420)</title>
+<meta name="description" content="Calcule gratis cuánto IVA (modelo 303) o IGIC (modelo 420) le toca pagar este trimestre: introduzca lo facturado y lo gastado y vea el resultado al momento.">
+<link rel="canonical" href="https://pabloreflejos-design.github.io/plantillas-autonomos/calculadora-iva-igic-trimestral.html">
+<style>body{margin:0;font:17px/1.65 system-ui,Segoe UI,Arial,sans-serif;color:#1d2733}.w{max-width:720px;margin:0 auto;padding:24px 20px 60px}h1{color:#1F4E79;line-height:1.25}h2{color:#1F4E79;margin-top:32px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5e1ee;padding:8px;text-align:left}th{background:#EAF2FA}.f{background:#EAF2FA;padding:14px 18px;border-radius:10px;font-weight:700}.cta{background:#1F4E79;color:#fff;padding:20px;border-radius:12px;margin-top:30px}.cta a{color:#fff;font-weight:700}small{color:#5c6b7a}a{color:#1F4E79}</style><style>.calc{background:#EAF2FA;border-radius:12px;padding:18px 20px}.calc small{display:block}.calc label{display:block;margin:10px 0 4px;font-weight:600}.calc input,.calc select{font:inherit;padding:8px 10px;border:1px solid #b9cde2;border-radius:8px;width:100%;max-width:320px}.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}.res div{background:#fff;border:1px solid #d5e1ee;border-radius:10px;padding:12px}.res b{display:block;font-size:1.5rem;color:#1F4E79}</style></head>
+<body><div class="w">
+<p><a href="index.html">← Plantillas para autónomos</a></p>
+<h1>Calculadora de IVA e IGIC trimestral</h1>
+<p>Sume lo que ha facturado y lo que ha gastado este trimestre (sin impuesto) y vea cuánto le tocará ingresar en el <a href="iva-trimestral.html">modelo 303</a> o, en Canarias, en el <a href="igic-trimestral-modelo-420.html">modelo 420</a>.</p>
+<div class="calc">
+<label for="t">Impuesto</label><select id="t"><option value="21">IVA general (21 %)</option><option value="10">IVA reducido (10 %)</option><option value="7">IGIC general (7 %, Canarias)</option><option value="3">IGIC reducido (3 %)</option></select>
+<label for="v">Facturado en el trimestre, sin impuesto (€)</label><input id="v" type="number" inputmode="decimal" value="6000">
+<label for="s">Gastos con factura en el trimestre, sin impuesto (€)</label><input id="s" type="number" inputmode="decimal" value="1500">
+<label for="p">Saldo a compensar de trimestres anteriores (€)</label><input id="p" type="number" inputmode="decimal" value="0">
+<div class="res" id="r"></div>
+</div>
+<p><small>Supone el mismo tipo en ventas y gastos. Si sus gastos llevan otro tipo (por ejemplo, IVA del 21 % en un gasto si usted factura con IGIC), el resultado cambia. Estimación orientativa.</small></p>
+<div class="cta">En la vida real cada factura lleva su tipo y hay que sumarlas todas. El <b>Panel del trimestre</b> lee sus facturas (foto, PDF o Excel) y le da el 303 o el 420, el 130 y su tramo de IRPF. <a href="panel/">Pruébelo gratis</a> · <a href="https://pabloreflex.gumroad.com/l/gnrlbk">versión completa, 17 €</a>.</div>
+<script src="panel/calc.js"></script>
+<script>(function(){var $=function(x){return document.getElementById(x)};var eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+function f(){var t=+$('t').value,v=+$('v').value||0,s=+$('s').value||0,p=+$('p').value||0,rep=v*t/100,sop=s*t/100,r=rep-sop-p;
+$('r').innerHTML='<div>Impuesto cobrado (repercutido)<b>'+eur.format(rep)+'</b></div><div>Impuesto pagado (soportado)<b>'+eur.format(sop)+'</b></div><div>'+(r>=0?'A ingresar':'A compensar')+'<b>'+eur.format(Math.abs(r))+'</b>'+(r>=0?'reserve este dinero para el plazo':'se descuenta en los siguientes trimestres')+'</div>';}
+['t','v','s','p'].forEach(function(id){$(id).addEventListener('input',f)});f();})();</script>
+<p><small>Calculadoras: <a href="calculadora-irpf-autonomos.html">IRPF y tramos</a> · <a href="calculadora-iva-igic-trimestral.html">IVA/IGIC trimestral</a><br>Más guías: <a href="iva-trimestral.html">IVA trimestral</a> · <a href="modelo-130.html">Modelo 130</a> · <a href="tramos-irpf-autonomos.html">Tramos del IRPF</a> · <a href="igic-trimestral-modelo-420.html">IGIC Canarias</a> · <a href="gastos-deducibles.html">Gastos deducibles</a> · <a href="calendario-fiscal-2027.html">Calendario 2027</a></small></p>
+<p><small>Artículo orientativo, no sustituye a un asesor fiscal. Revise siempre con su gestor o con la Agencia Tributaria.</small></p>
+</div></body></html>
