@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de IRPF para autónomos 2026: ¿cuánto pagaré y en qué tramo estoy?</title>
+<meta name="description" content="Calculadora gratis: con sus ingresos y gastos del año vea su IRPF estimado, su tramo, cuánto le falta para el siguiente y su cuota de autónomos aproximada. Incluye Canarias.">
+<link rel="canonical" href="https://pabloreflejos-design.github.io/plantillas-autonomos/calculadora-irpf-autonomos.html">
+<style>body{margin:0;font:17px/1.65 system-ui,Segoe UI,Arial,sans-serif;color:#1d2733}.w{max-width:720px;margin:0 auto;padding:24px 20px 60px}h1{color:#1F4E79;line-height:1.25}h2{color:#1F4E79;margin-top:32px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5e1ee;padding:8px;text-align:left}th{background:#EAF2FA}.f{background:#EAF2FA;padding:14px 18px;border-radius:10px;font-weight:700}.cta{background:#1F4E79;color:#fff;padding:20px;border-radius:12px;margin-top:30px}.cta a{color:#fff;font-weight:700}small{color:#5c6b7a}a{color:#1F4E79}</style><style>.calc{background:#EAF2FA;border-radius:12px;padding:18px 20px}.calc small{display:block}.calc label{display:block;margin:10px 0 4px;font-weight:600}.calc input,.calc select{font:inherit;padding:8px 10px;border:1px solid #b9cde2;border-radius:8px;width:100%;max-width:320px}.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}.res div{background:#fff;border:1px solid #d5e1ee;border-radius:10px;padding:12px}.res b{display:block;font-size:1.5rem;color:#1F4E79}</style></head>
+<body><div class="w">
+<p><a href="index.html">← Plantillas para autónomos</a></p>
+<h1>Calculadora de IRPF para autónomos 2026</h1>
+<p>Ponga sus cifras del año (o lo que espera facturar) y vea al momento cuánto IRPF le saldría, en qué tramo está y cuánto le falta para el siguiente. Gratis, sin registro y sin enviar datos a ningún sitio.</p>
+<div class="calc">
+<label for="i">Ingresos del año, sin IVA (€)</label><input id="i" type="number" inputmode="decimal" value="30000">
+<label for="g">Gastos deducibles del año, sin IVA (€)</label><input id="g" type="number" inputmode="decimal" value="6000">
+<label for="c">Cuota de autónomos al mes (€)</label><input id="c" type="number" inputmode="decimal" value="294">
+<label for="e">Dónde vive</label><select id="e"><option value="general">Resto de España (escala general orientativa)</option><option value="canarias">Canarias</option></select>
+<label for="m">Mínimo personal y familiar (€)</label><input id="m" type="number" value="5550"><small>5.550 € en general; más con hijos o mayores a cargo.</small>
+<div class="res" id="r"></div>
+</div>
+<p><small>Estimación orientativa con la escala de 2026: incluye el 5 % de gastos de difícil justificación (máx. 2.000 €) y no tiene en cuenta otras rentas, deducciones autonómicas ni retenciones. País Vasco y Navarra no están incluidos.</small></p>
+<div class="cta">¿Quiere esto mismo, pero calculado solo con sus facturas reales y trimestre a trimestre? El <b>Panel del trimestre</b> lo hace y además le dice el IVA o IGIC y el 130. <a href="panel/">Pruébelo gratis</a> · <a href="https://pabloreflex.gumroad.com/l/gnrlbk">versión completa, 17 €</a>.</div>
+<h2>Cómo se calcula</h2>
+<ol><li><b>Rendimiento neto</b> = ingresos − gastos − cuota de autónomos − 5 % de difícil justificación (máx. 2.000 €).</li>
+<li>A esa base se le aplica la escala por tramos: cada tramo de euros paga su tipo. Lea <a href="tramos-irpf-autonomos.html">por qué pasar de tramo no le hace pagar más por todo</a>.</li>
+<li>Se resta lo que corresponde al mínimo personal y familiar.</li>
+<li>De lo que salga se descuenta lo ya adelantado con el <a href="modelo-130.html">modelo 130</a> y las retenciones de sus facturas.</li></ol>
+<script src="panel/calc.js"></script>
+<script>(function(){var C=window.Calc,$=function(x){return document.getElementById(x)};var eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+function f(){var I=+$('i').value||0,G=+$('g').value||0,y=new Date().getFullYear();
+var cfg={escala:$('e').value,cuotaAutonomo:+$('c').value||0,pctDificil:5,minimoPersonal:+$('m').value||0,directaNormal:false,otrosRendimientos:0};
+var a=C.anual([{tipo:'ingreso',fecha:y+'-06-01',base:I,cuota:0},{tipo:'gasto',fecha:y+'-06-01',base:G,cuota:0,deducible:100}],y,cfg,new Date(y,11,31),'real');
+var t=a.tramo,a2=C.anual([{tipo:'ingreso',fecha:y+'-06-01',base:I+1000,cuota:0},{tipo:'gasto',fecha:y+'-06-01',base:G,cuota:0,deducible:100}],y,cfg,new Date(y,11,31),'real'),mas=a2.cuotaIrpf-a.cuotaIrpf;
+$('r').innerHTML='<div>Rendimiento neto<b>'+eur.format(a.rendimiento)+'</b></div><div>IRPF estimado del año<b>'+eur.format(a.cuotaIrpf)+'</b>tipo medio '+(a.tipoMedio*100).toFixed(1).replace('.',',')+' %</div><div>Su tramo marginal<b>'+String(t.tipo).replace('.',',')+' %</b>'+(t.siguienteTipo?'le faltan '+eur.format(t.falta)+' para el '+String(t.siguienteTipo).replace('.',',')+' %':'tramo máximo')+'</div><div>Si factura 1.000 € más<b>+'+eur.format(mas)+'</b>de IRPF (sin contar IVA)</div>'+(a.tramoSS?'<div>Cuota de autónomos según rendimientos<b>≈ '+eur.format(a.tramoSS.cuota)+'/mes</b>orientativa</div>':'');}
+['i','g','c','e','m'].forEach(function(id){$(id).addEventListener('input',f)});f();})();</script>
+<p><small>Calculadoras: <a href="calculadora-irpf-autonomos.html">IRPF y tramos</a> · <a href="calculadora-iva-igic-trimestral.html">IVA/IGIC trimestral</a><br>Más guías: <a href="iva-trimestral.html">IVA trimestral</a> · <a href="modelo-130.html">Modelo 130</a> · <a href="tramos-irpf-autonomos.html">Tramos del IRPF</a> · <a href="igic-trimestral-modelo-420.html">IGIC Canarias</a> · <a href="gastos-deducibles.html">Gastos deducibles</a> · <a href="calendario-fiscal-2027.html">Calendario 2027</a></small></p>
+<p><small>Artículo orientativo, no sustituye a un asesor fiscal. Revise siempre con su gestor o con la Agencia Tributaria.</small></p>
+</div></body></html>
